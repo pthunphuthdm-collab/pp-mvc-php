@@ -1,6 +1,12 @@
 <?php
 $conn = getConnection();
-$user_id = 1; // จำลอง User ที่ล็อกอินอยู่
+// ตรวจสอบว่าเข้าสู่ระบบหรือยัง ถ้ายังให้เด้งไปหน้า login
+if (!isset($_SESSION['user_id'])) {
+    header('Location: /login');
+    exit;
+}
+
+$user_id = $_SESSION['user_id']; // ดึง ID ของผู้ใช้ที่ล็อกอินอยู่มาใช้งานจริง
 
 // รับค่าจากฟอร์มค้นหา
 $search_title = $_GET['search_title'] ?? '';

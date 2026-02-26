@@ -6,7 +6,13 @@ if (!isset($_GET['id'])) {
 
 $conn = getConnection();
 $event_id = intval($_GET['id']);
-$user_id = 1; // จำลอง User ที่ล็อกอิน
+// ตรวจสอบว่าเข้าสู่ระบบหรือยัง ถ้ายังให้เด้งไปหน้า login
+if (!isset($_SESSION['user_id'])) {
+    header('Location: /login');
+    exit;
+}
+
+$user_id = $_SESSION['user_id']; // ดึง ID ของผู้ใช้ที่ล็อกอินอยู่มาใช้งานจริง
 
 // เช็คข้อมูลกิจกรรมว่ามีอยู่จริงและรับคนได้เท่าไหร่
 $eventResult = $conn->query("SELECT capacity FROM event WHERE event_id = $event_id");
