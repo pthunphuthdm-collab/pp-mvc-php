@@ -1,45 +1,78 @@
-<!DOCTYPE html>
-<html>
+<div class="container mt-5 mb-5">
 
-<head>
-    <title><?= $data['title'] ?></title>
-</head>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold text-primary">
+                    <?= empty($data['event']['event_id']) ? '✨ สร้างกิจกรรมใหม่' : '✏️ แก้ไขรายละเอียดกิจกรรม' ?>
+                </h2>
+                <a href="/events" class="btn btn-outline-secondary">ยกเลิก / กลับ</a>
+            </div>
 
-<body>
-    <h1><?= empty($data['event']['event_id']) ? 'สร้างกิจกรรมใหม่' : 'แก้ไขกิจกรรม' ?></h1>
+            <div class="card shadow-sm border-0">
+                <div class="card-body bg-light p-4">
 
-    <form action="/event_save" method="POST" enctype="multipart/form-data">
-        <input type="hidden" name="event_id" value="<?= $data['event']['event_id'] ?>">
+                    <form action="/event_save" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="event_id" value="<?= $data['event']['event_id'] ?>">
 
-        <label>ชื่องาน:</label><br>
-        <input type="text" name="title" value="<?= htmlspecialchars($data['event']['title']) ?>" required><br><br>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">ชื่องาน (Event Title) <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" placeholder="ระบุชื่อกิจกรรมของคุณ" value="<?= htmlspecialchars($data['event']['title'] ?? '') ?>" required>
+                        </div>
 
-        <label>รายละเอียด:</label><br>
-        <textarea name="description" rows="4" cols="50"><?= htmlspecialchars($data['event']['description']) ?></textarea><br><br>
+                        <div class="form-group mb-3">
+                            <label class="font-weight-bold">รายละเอียดกิจกรรม <span class="text-danger">*</span></label>
+                            <textarea name="description" class="form-control" rows="4" placeholder="อธิบายเกี่ยวกับงานนี้สักหน่อย..."><?= htmlspecialchars($data['event']['description'] ?? '') ?></textarea>
+                        </div>
 
-        <label>จำนวนที่รับ (Capacity):</label><br>
-        <input type="number" name="capacity" value="<?= $data['event']['capacity'] ?>"><br><br>
+                        <div class="row mb-3">
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="font-weight-bold">จำนวนที่รับ (คน) <span class="text-danger">*</span></label>
+                                <input type="number" name="capacity" class="form-control" value="<?= $data['event']['capacity'] ?? '' ?>" required min="1">
+                            </div>
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label class="font-weight-bold">วันที่เริ่มงาน <span class="text-danger">*</span></label>
+                                <input type="datetime-local" name="start_date" class="form-control" value="<?= $data['event']['start_date'] ?? '' ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="font-weight-bold">วันสิ้นสุดงาน <span class="text-danger">*</span></label>
+                                <input type="datetime-local" name="end_date" class="form-control" value="<?= $data['event']['end_date'] ?? '' ?>" required>
+                            </div>
+                        </div>
 
-        <label>วันที่เริ่ม (Start Date):</label><br>
-        <input type="datetime-local" name="start_date" value="<?= $data['event']['start_date'] ?>" required><br><br>
+                        <hr class="my-4">
 
-        <label>วันที่สิ้นสุด (End Date):</label><br>
-        <input type="datetime-local" name="end_date" value="<?= $data['event']['end_date'] ?>" required><br><br>
+                        <div class="form-group mb-4">
+                            <label class="font-weight-bold">อัปโหลดรูปภาพหน้าปก (Cover Image)</label>
+                            <input type="file" name="images[]" class="form-control-file" multiple accept="image/*">
+                            <small class="form-text text-muted">สามารถเลือกได้หลายรูป (รองรับไฟล์ .jpg, .png)</small>
+                        </div>
 
-        <label>อัปโหลดรูปภาพ (เลือกได้หลายรูป):</label><br>
-        <input type="file" name="images[]" multiple accept="image/*"><br><br>
+                        <?php if (!empty($data['images'])): ?>
+                            <div class="mb-4 p-3 bg-white rounded border">
+                                <p class="font-weight-bold mb-2 text-secondary">รูปภาพปัจจุบัน:</p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <?php foreach ($data['images'] as $img): ?>
 
-        <?php if (!empty($data['images'])): ?>
-            <p>รูปภาพปัจจุบัน:</p>
-            <?php foreach ($data['images'] as $img): ?>
-                <img src="/uploads/<?= $img['image_url'] ?>" width="100">
-            <?php endforeach; ?>
-            <br><br>
-        <?php endif; ?>
+                                        <img src="/uploads/<?= htmlspecialchars($img['image_url']) ?>"
+                                            alt="Event Image"
+                                            class="img-thumbnail mr-2 mb-2"
+                                            style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;">
 
-        <button type="submit">บันทึกข้อมูล</button>
-        <a href="/events">ยกเลิก</a>
-    </form>
-</body>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
 
-</html>
+                        <div class="text-right mt-4">
+                            <button type="submit" class="btn btn-success btn-lg font-weight-bold shadow-sm px-5">
+                                <?= empty($data['event']['event_id']) ? 'บันทึกและสร้างกิจกรรม' : 'บันทึกการเปลี่ยนแปลง' ?>
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

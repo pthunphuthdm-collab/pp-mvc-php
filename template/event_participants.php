@@ -1,68 +1,76 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title><?= htmlspecialchars($data['title']) ?></title>
-    <style>
-        table { width: 100%; text-align: left; }
-        th { background-color: #f2f2f2; }
-    </style>
-</head>
-<body>
-    <h1>รายชื่อผู้ลงทะเบียนกิจกรรม: <span style="color: blue;"><?= htmlspecialchars($data['event_title']) ?></span></h1>
-    
-    <a href="/events"><button type="button">กลับหน้ารายการกิจกรรม</button></a>
-    <hr>
+<div class="container mt-5 mb-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">📋 <?= htmlspecialchars($data['title'] ?? 'รายชื่อผู้เข้าร่วม') ?></h2>
+        <a href="/events" class="btn btn-secondary shadow-sm font-weight-bold">
+            ⬅️ กลับหน้ารายการกิจกรรม
+        </a>
+    </div>
 
     <?php if (empty($data['participants'])): ?>
-        <p style="color: red;">ยังไม่มีผู้ลงทะเบียนเข้าร่วมกิจกรรมนี้</p>
+        <div class="alert alert-warning text-center shadow-sm" role="alert">
+            <h5 class="mb-0">ยังไม่มีผู้ลงทะเบียนเข้าร่วมกิจกรรมนี้</h5>
+        </div>
     <?php else: ?>
-        <p>จำนวนผู้ลงทะเบียนทั้งหมด: <strong><?= count($data['participants']) ?></strong> คน</p>
-        
-        <table border="1" cellpadding="10" cellspacing="0">
-            <thead>
-                <tr>
-                    <th>ลำดับ</th>
-                    <th>ชื่อ - นามสกุล</th>
-                    <th>อีเมล</th>
-                    <th>เพศ</th>
-                    <th>จังหวัด</th>
-                    <th>สถานะปัจจุบัน</th>
-                    <th>จัดการสถานะ (Admin)</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($data['participants'] as $index => $user): ?>
-                <tr>
-                    <td><?= $index + 1 ?></td>
-                    <td><?= htmlspecialchars($user['full_name']) ?></td>
-                    <td><?= htmlspecialchars($user['email']) ?></td>
-                    <td><?= htmlspecialchars($user['gender']) ?></td>
-                    <td><?= htmlspecialchars($user['province']) ?></td>
-                    <td>
-                        <?php 
-                            if ($user['status'] == 'Confirmed') echo '<span style="color: green;">อนุมัติแล้ว</span>';
-                            elseif ($user['status'] == 'Rejected') echo '<span style="color: red;">ถูกปฏิเสธ</span>';
-                            else echo '<span style="color: orange;">รอตรวจสอบ</span>';
-                        ?>
-                    </td>
-                    <td>
-                        <?php if ($user['status'] != 'Confirmed'): ?>
-                            <a href="/update_status?reg_id=<?= $user['registration_id'] ?>&status=Confirmed&event_id=<?= $data['event_id'] ?>" onclick="return confirm('ยืนยันการอนุมัติบุคคลนี้?');">
-                                <button style="background-color: green; color: white; cursor: pointer;">อนุมัติ</button>
-                            </a>
-                        <?php endif; ?>
+        <div class="alert alert-info shadow-sm mb-4">
+            จำนวนผู้ลงทะเบียนทั้งหมด: <strong class="text-primary" style="font-size: 1.2rem;"><?= count($data['participants']) ?></strong> คน
+        </div>
 
-                        <?php if ($user['status'] != 'Rejected'): ?>
-                            <a href="/update_status?reg_id=<?= $user['registration_id'] ?>&status=Rejected&event_id=<?= $data['event_id'] ?>" onclick="return confirm('ยืนยันการปฏิเสธบุคคลนี้?');">
-                                <button style="background-color: red; color: white; cursor: pointer;">ปฏิเสธ</button>
-                            </a>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+        <div class="table-responsive shadow-sm">
+            <table class="table table-hover table-bordered mb-0 bg-white">
+                <thead class="thead-dark text-center">
+                    <tr>
+                        <th width=\"5%\">ลำดับ</th>
+                        <th width=\"20%\">ชื่อ - นามสกุล</th>
+                        <th width=\"20%\">อีเมล</th>
+                        <th width=\"10%\">เพศ</th>
+                        <th width=\"15%\">จังหวัด</th>
+                        <th width=\"15%\">สถานะปัจจุบัน</th>
+                        <th width=\"15%\">จัดการ (Admin)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($data['participants'] as $index => $user): ?>
+                    <tr>
+                        <td class="text-center align-middle"><?= $index + 1 ?></td>
+                        <td class="align-middle font-weight-bold"><?= htmlspecialchars($user['full_name']) ?></td>
+                        <td class="align-middle text-muted"><?= htmlspecialchars($user['email']) ?></td>
+                        <td class="text-center align-middle"><?= htmlspecialchars($user['gender'] ?? '-') ?></td>
+                        <td class="text-center align-middle"><?= htmlspecialchars($user['province'] ?? '-') ?></td>
+                        
+                        <td class="text-center align-middle">
+                            <?php 
+                                if ($user['status'] == 'Confirmed') {
+                                    echo '<span class="badge badge-success p-2" style="font-size: 0.85rem;">✅ อนุมัติแล้ว</span>';
+                                } elseif ($user['status'] == 'Rejected') {
+                                    echo '<span class="badge badge-danger p-2" style="font-size: 0.85rem;">❌ ถูกปฏิเสธ</span>';
+                                } else {
+                                    echo '<span class="badge badge-warning p-2 text-dark" style="font-size: 0.85rem;">⏳ รอตรวจสอบ</span>';
+                                }
+                            ?>
+                        </td>
+
+                        <td class="text-center align-middle">
+                            <?php if ($user['status'] != 'Confirmed'): ?>
+                                <a href="/update_status?reg_id=<?= $user['registration_id'] ?>&status=Confirmed&event_id=<?= $data['event_id'] ?>" 
+                                   class="btn btn-success btn-sm shadow-sm w-100 mb-1" 
+                                   onclick="return confirm('ยืนยันการอนุมัติบุคคลนี้?');">
+                                   อนุมัติ
+                                </a>
+                            <?php endif; ?>
+
+                            <?php if ($user['status'] != 'Rejected'): ?>
+                                <a href="/update_status?reg_id=<?= $user['registration_id'] ?>&status=Rejected&event_id=<?= $data['event_id'] ?>" 
+                                   class="btn btn-danger btn-sm shadow-sm w-100" 
+                                   onclick="return confirm('ยืนยันการปฏิเสธบุคคลนี้?');">
+                                   ปฏิเสธ
+                                </a>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     <?php endif; ?>
-
-</body>
-</html>
+</div>
